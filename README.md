@@ -4,6 +4,15 @@ Sfoglia tutti gli attori della tua libreria Jellyfin in un'unica schermata: grig
 
 ![Actors Index screenshot](Jellyfin.Plugin.ActorsIndex/Images/thumb.png)
 
+## Novità v1.0.0.4
+
+- **Numero di apparizioni accanto al nome** — nella griglia ogni attore è mostrato come `Nome (N)`, con il conteggio sempre visibile anche quando il nome è lungo e viene troncato.
+- **Compatibilità con Jellyfin 12.4** — plugin ricompilato per `net10.0` con `Jellyfin.Controller`/`Jellyfin.Model` 12.4.0 e `targetAbi` 12.4.0.0.
+- **Installazione più robusta** — estrazione dello ZIP di aggiornamento resa asincrona per .NET 10.
+- **Script di attivazione** — nuovo `scripts/activate-actorsindex.py` per ripristinare plugin e pulsante flottante dopo ogni aggiornamento di Jellyfin.
+
+Vedi la [release v1.0.0.4](https://github.com/cocomeros/Jellyfin.Plugin.ActorsIndex/releases/tag/v1.0.0.4).
+
 ## Funzionalità
 
 - **Griglia attori** — tutti gli attori/attrici ordinabili per numero di apparizioni o nome A→Z
@@ -16,8 +25,8 @@ Sfoglia tutti gli attori della tua libreria Jellyfin in un'unica schermata: grig
 
 ## Requisiti
 
-- Jellyfin **10.11.x** o successivo
-- .NET 9 (incluso in Jellyfin 10.11+)
+- Jellyfin **12.4.x** o successivo
+- .NET 10 (incluso in Jellyfin 12.4+)
 
 ## Installazione
 
@@ -56,6 +65,50 @@ Dopo aver installato e riavviato Jellyfin:
 ---
 
 ## Cosa fare dopo un aggiornamento di Jellyfin
+
+### Metodo rapido: script di attivazione
+
+Lo script `scripts/activate-actorsindex.py` riattiva il plugin e il pulsante flottante in un solo comando. È pensato per Debian/Raspberry Pi OS e richiede solo Python 3 (già presente) e i privilegi di root:
+
+1. rileva versione di Jellyfin, cartella plugin, web root e servizio systemd;
+2. controlla il manifest GitHub e scarica l'ultima release compatibile (verificando il checksum MD5) se il plugin manca o è più vecchio;
+3. reinstalla i file del plugin e rimuove l'eventuale `Jellyfin.Plugin.ActorsIndex.deps.json` obsoleto;
+4. reinietta il pulsante in `/usr/share/jellyfin/web/index.html` in modo idempotente;
+5. ricrea il drop-in systemd per i permessi di `index.html` se `apt` lo ha rimosso;
+6. riavvia Jellyfin e verifica che `/ActorsIndex/ui-button.js` risponda.
+
+#### Installazione dello script (una tantum)
+
+Dal PC Windows, dalla cartella del repository (sostituisci `IP_DEL_PI` con l'indirizzo del Raspberry):
+
+```powershell
+scp scripts\activate-actorsindex.py pi@IP_DEL_PI:~/activate-actorsindex.py
+ssh pi@IP_DEL_PI "chmod +x ~/activate-actorsindex.py"
+```
+
+In alternativa, direttamente sul Pi:
+
+```bash
+chmod +x ~/activate-actorsindex.py
+```
+
+#### Uso dopo ogni aggiornamento di Jellyfin
+
+Dal PC Windows:
+
+```powershell
+ssh -t pi@IP_DEL_PI "sudo python3 ~/activate-actorsindex.py"
+```
+
+Oppure dal terminale del Pi:
+
+```bash
+sudo python3 ~/activate-actorsindex.py
+```
+
+Lo script termina con `Attivazione completata` se il plugin è caricato e l'endpoint risponde; in caso di errore mostra le ultime righe rilevanti dei log di Jellyfin.
+
+Opzioni utili: `--zip FILE` (installa da uno ZIP locale), `--offline` (non usa la rete), `--force-update`, `--no-restart`, `--timeout 90`, `--help`.
 
 ### Il pulsante 🎬 è sparito dalla Home
 
@@ -104,7 +157,7 @@ cd Jellyfin.Plugin.ActorsIndex
 dotnet publish --configuration=Release Jellyfin.Plugin.ActorsIndex.sln
 ```
 
-Output: `Jellyfin.Plugin.ActorsIndex/bin/Release/net9.0/publish/`
+Output: `Jellyfin.Plugin.ActorsIndex/bin/Release/net10.0/publish/`
 
 ## Licenza
 

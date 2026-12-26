@@ -77,7 +77,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         if: steps.guard.outputs.skip == 'false' && steps.check.outputs.exists == 'false'
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       # ── Patch version numbers in all files ──────────────────────────────
       - name: Patch version in csproj
@@ -122,7 +122,7 @@ jobs:
         id: package
         run: |
           PVER="${{ steps.newver.outputs.version }}"
-          OUT="Jellyfin.Plugin.ActorsIndex/bin/Release/net9.0/publish"
+          OUT="Jellyfin.Plugin.ActorsIndex/bin/Release/net10.0/publish"
           ZIP="Jellyfin.Plugin.ActorsIndex_${PVER}.zip"
           zip -j "$ZIP" "$OUT/Jellyfin.Plugin.ActorsIndex.dll" "$OUT/meta.json" "$OUT/thumb.png"
           MD5=$(md5sum "$ZIP" | cut -d' ' -f1)
@@ -185,8 +185,16 @@ jobs:
         run: |
           PVER="${{ steps.newver.outputs.version }}"
           JVER="${{ steps.versions.outputs.jellyfin }}"
-          NOTES="Release automatica compilata per Jellyfin **${JVER}**.\n\nInstallabile direttamente dalla pagina impostazioni del plugin → *Aggiornamento Plugin* → **Controlla aggiornamenti**."
-          gh release create "v${PVER}" "${{ steps.package.outputs.zip }}" \
-            --title "v${PVER} — Jellyfin ${JVER}" \
-            --notes "${NOTES}" \
-            --latest
+          NOTES_FILE="release-notes/v${PVER}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            gh release create "v${PVER}" "${{ steps.package.outputs.zip }}" \
+              --title "v${PVER} — Jellyfin ${JVER}" \
+              --notes-file "$NOTES_FILE" \
+              --latest
+          else
+            NOTES="Release automatica compilata per Jellyfin **${JVER}**.\n\nInstallabile direttamente dalla pagina impostazioni del plugin → *Aggiornamento Plugin* → **Controlla aggiornamenti**."
+            gh release create "v${PVER}" "${{ steps.package.outputs.zip }}" \
+              --title "v${PVER} — Jellyfin ${JVER}" \
+              --notes "${NOTES}" \
+              --latest
+          fi

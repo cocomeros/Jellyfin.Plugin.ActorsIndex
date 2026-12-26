@@ -56,8 +56,9 @@
     .ab-card-img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #2a2a2a; }
     .ab-card-placeholder { width: 100%; aspect-ratio: 2/3; background: #252525; display: flex; align-items: center; justify-content: center; font-size: 3em; color: #444; }
     .ab-card-info { padding: 6px 8px; }
-    .ab-card-name { font-size: 0.80em; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ab-card-count { font-size: 0.72em; color: #777; margin-top: 2px; }
+    .ab-card-name { font-size: 0.80em; font-weight: bold; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; overflow: hidden; }
+    .ab-card-name-text { overflow: hidden; text-overflow: ellipsis; }
+    .ab-card-count { font-weight: normal; color: #999; flex-shrink: 0; }
 
     /* Modal */
     #ab-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.88); z-index: 300; justify-content: center; align-items: center; }
@@ -78,7 +79,7 @@
 </style>
 
     <div id="ab-header">
-        <span id="ab-title">&#127914; Indice Attori<span id="ab-version">(v.27)</span></span>
+        <span id="ab-title">&#127914; Indice Attori<span id="ab-version">(v.28)</span></span>
         <div id="ab-search-row">
             <input type="text" id="ab-search" placeholder="Cerca attore&#8230;" autocomplete="off" />
             <div id="ab-pager">
@@ -137,8 +138,9 @@
             var url = personImgUrl(actor.personId);
             card.innerHTML =
                 (url ? '<img class="ab-card-img" src="'+esc(url)+'" loading="lazy" alt="">' : '<div class="ab-card-placeholder">&#128100;</div>') +
-                '<div class="ab-card-info"><div class="ab-card-name">'+esc(actor.name)+'</div>' +
-                '<div class="ab-card-count">'+actor.appearances+' titol'+(actor.appearances===1?'o':'i')+'</div></div>';
+                '<div class="ab-card-info"><div class="ab-card-name">' +
+                '<span class="ab-card-name-text">'+esc(actor.name)+'</span>' +
+                '<span class="ab-card-count">('+actor.appearances+')</span></div></div>';
             card.addEventListener('click', function(){openActor(actor);});
             card.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();openActor(actor);} });
             return card;
