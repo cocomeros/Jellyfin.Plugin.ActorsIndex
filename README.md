@@ -32,12 +32,16 @@ Vedi la [release v1.0.0.4](https://github.com/cocomeros/Jellyfin.Plugin.ActorsIn
 
 ### Metodo A — Repository personalizzato (consigliato)
 
-1. In Jellyfin vai su **Dashboard → Plugin → Repository**
-2. Clicca **+** e aggiungi:
+1. In Jellyfin vai su **Dashboard → Plugin**
+2. Clicca **Gestisci Archivi** (in alto a destra)
+3. Clicca **+ Nuovo repository** e compila:
    - Nome: `Actors Index`
    - URL: `https://raw.githubusercontent.com/cocomeros/Jellyfin.Plugin.ActorsIndex/main/manifest.json`
-3. Vai su **Dashboard → Plugin → Catalogo**, trova **Actors Index**, clicca **Installa**
-4. Riavvia Jellyfin
+4. Salva e torna alla pagina **Plugin**
+5. Apri il **Catalogo**, cerca **Actors Index** e clicca **Installa**
+6. Riavvia Jellyfin
+
+> Se avevi già un repository locale `Actors Index Local` (`http://…/ActorsIndex/repository`), puoi rimuoverlo dalla stessa pagina **Gestisci Archivi** con l'icona del cestino.
 
 ### Metodo B — Installazione manuale
 
